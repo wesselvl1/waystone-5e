@@ -141,11 +141,11 @@ function repairFeatures(char: Character): Character {
   return patched
 }
 
-const activeTab = ref<'combat' | 'abilities' | 'spells' | 'features' | 'equipment' | 'notes'>('combat')
+const activeTab = ref<'combat' | 'skills' | 'spells' | 'features' | 'equipment' | 'notes'>('combat')
 
 const TABS = [
   { key: 'combat', label: 'Combat' },
-  { key: 'abilities', label: 'Abilities' },
+  { key: 'skills', label: 'Skills' },
   { key: 'spells', label: 'Spells' },
   { key: 'features', label: 'Features' },
   { key: 'equipment', label: 'Items' },
@@ -378,7 +378,7 @@ function doLevelUp() {
               <SheetAttacksList :character="character" @update="onUpdate" />
               <SheetItemTracker :character="character" @update="onUpdate" />
             </template>
-            <SheetSkills v-else-if="activeTab === 'abilities'" :character="character" @update="onUpdate" />
+            <SheetSkills v-else-if="activeTab === 'skills'" :character="character" @update="onUpdate" />
             <SheetSpellsPanel v-else-if="activeTab === 'spells'" :character="character" @update="onUpdate" />
             <template v-else-if="activeTab === 'features'">
               <SheetWildShapePanel :character="character" @update="onUpdate" />
