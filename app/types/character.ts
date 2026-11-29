@@ -449,7 +449,7 @@ export interface Character {
    */
   skillBonuses?: Partial<Record<SkillKey, number>>
   /**
-   * How the Abilities tab orders the skills: one alphabetical list (absent means this),
+   * How the Skills tab orders the skills: one alphabetical list (absent means this),
    * expertise / proficiency / half proficiency first, or grouped by ability with that same
    * order inside each group. Presentation only.
    */

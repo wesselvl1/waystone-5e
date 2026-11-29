@@ -425,4 +425,4 @@ All external JSON (character import, rulepack import from file or URL) goes thro
   expertise). A tap on a save's number still opens its modal too.
   `Character.skillBonuses` is the per-skill misc bonus the skill modal edits, sparse and
   added in `useCharacterStats`' `skillBreakdowns`.
-- The sheet is mobile-first: six tabs (Combat, Abilities — the skills, Spells, Features, Items, Notes) with touch-swipe navigation implemented in `app/pages/characters/[id]/index.vue`; tab components in `app/components/sheet/` receive the character and emit `update` patches upward (the page owns saving).
+- The sheet is mobile-first: six tabs (Combat, Skills, Spells, Features, Items, Notes) with touch-swipe navigation implemented in `app/pages/characters/[id]/index.vue`; tab components in `app/components/sheet/` receive the character and emit `update` patches upward (the page owns saving).
