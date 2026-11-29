@@ -52,24 +52,27 @@ const byLabel = (a: SkillInfo, b: SkillInfo) => a.label.localeCompare(b.label)
 
 /**
  * The skills in display order. `alphabetical` is one list; `ability` groups them by the
- * ability they use (Str, Dex, Int, Wis, Cha — no skill uses Con), and within a group puts
- * the proficient and expertise skills first, each half alphabetical. Half proficiency is
- * not a proficiency here, as everywhere else.
+ * ability they use (Str, Dex, Int, Wis, Cha — no skill uses Con), and within a group
+ * orders expertise, then proficiency, then half proficiency, then the rest, each tier
+ * alphabetical. `halfProficient` is the derived half (a truthy value per skill, e.g. the
+ * feature's name from `useCharacterStats`); it only counts where there is no proficiency.
  */
 export function orderSkills(
   sort: SkillSort | undefined,
   proficiencies: Partial<Record<SkillKey, number>>,
+  halfProficient: Partial<Record<SkillKey, unknown>> = {},
 ): SkillGroup[] {
   if (sort !== 'ability') return [{ ability: null, skills: [...SKILLS].sort(byLabel) }]
-  const proficient = (s: SkillInfo) => (proficiencies[s.key] ?? 0) > 0
-  return ABILITY_ORDER.map(ability => {
-    const inGroup = SKILLS.filter(s => s.ability === ability)
-    return {
-      ability,
-      skills: [
-        ...inGroup.filter(proficient).sort(byLabel),
-        ...inGroup.filter(s => !proficient(s)).sort(byLabel),
-      ],
-    }
-  })
+  const tier = (s: SkillInfo) => {
+    const prof = proficiencies[s.key] ?? 0
+    if (prof >= 2) return 0
+    if (prof === 1) return 1
+    return halfProficient[s.key] ? 2 : 3
+  }
+  return ABILITY_ORDER.map(ability => ({
+    ability,
+    skills: SKILLS
+      .filter(s => s.ability === ability)
+      .sort((a, b) => tier(a) - tier(b) || byLabel(a, b)),
+  }))
 }

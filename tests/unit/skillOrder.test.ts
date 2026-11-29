@@ -17,10 +17,13 @@ describe('orderSkills', () => {
     expect(labels(groups[0]!)[0]).toBe('Acrobatics')
   })
 
-  it('groups by ability with proficient and expertise first, each alphabetical', () => {
-    const groups = orderSkills('ability', { stealth: 2, sleightOfHand: 1, perception: 1 })
+  it('groups by ability: expertise, proficiency, half, then the rest, each alphabetical', () => {
+    const groups = orderSkills('ability', { stealth: 2, sleightOfHand: 1, perception: 1, religion: 1 }, {
+      acrobatics: 'Jack of All Trades', arcana: 'Jack of All Trades', religion: 'Jack of All Trades', history: null,
+    })
     expect(groups.map(g => g.ability)).toEqual(['str', 'dex', 'int', 'wis', 'cha'])
-    expect(labels(groups[1]!)).toEqual(['Sleight of Hand', 'Stealth', 'Acrobatics'])
+    expect(labels(groups[1]!)).toEqual(['Stealth', 'Sleight of Hand', 'Acrobatics'])
+    expect(labels(groups[2]!)).toEqual(['Religion', 'Arcana', 'History', 'Investigation', 'Nature'])
     expect(labels(groups[3]!)).toEqual(['Perception', 'Animal Handling', 'Insight', 'Medicine', 'Survival'])
     expect(groups.flatMap(g => g.skills)).toHaveLength(18)
   })

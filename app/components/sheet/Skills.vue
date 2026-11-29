@@ -11,7 +11,7 @@ const characterRef = computed(() => props.character)
 const stats = useCharacterStats(characterRef)
 
 const sort = computed(() => props.character.skillSort ?? 'alphabetical')
-const groups = computed(() => orderSkills(sort.value, props.character.skillProficiencies))
+const groups = computed(() => orderSkills(sort.value, props.character.skillProficiencies, stats.skillHalfProficiency.value))
 
 const SORT_OPTIONS: { value: SkillSort; label: string }[] = [
   { value: 'alphabetical', label: 'A–Z' },
