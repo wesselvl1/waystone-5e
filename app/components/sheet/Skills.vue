@@ -2,6 +2,7 @@
 import type { Character, SkillKey, ProficiencyLevel } from '~/types/character'
 import { useCharacterStats } from '~/composables/useCharacterStats'
 import { useLongPress } from '~/composables/useLongPress'
+import { orderSkills, SKILLS, SKILL_ABILITY_LABELS, type SkillAbility, type SkillSort } from '~/services/skillOrder'
 
 const props = defineProps<{ character: Character }>()
 const emit = defineEmits<{ update: [Partial<Character>] }>()
@@ -9,26 +10,19 @@ const emit = defineEmits<{ update: [Partial<Character>] }>()
 const characterRef = computed(() => props.character)
 const stats = useCharacterStats(characterRef)
 
-const SKILLS: { key: SkillKey; label: string; ability: string }[] = [
-  { key: 'acrobatics', label: 'Acrobatics', ability: 'Dex' },
-  { key: 'animalHandling', label: 'Animal Handling', ability: 'Wis' },
-  { key: 'arcana', label: 'Arcana', ability: 'Int' },
-  { key: 'athletics', label: 'Athletics', ability: 'Str' },
-  { key: 'deception', label: 'Deception', ability: 'Cha' },
-  { key: 'history', label: 'History', ability: 'Int' },
-  { key: 'insight', label: 'Insight', ability: 'Wis' },
-  { key: 'intimidation', label: 'Intimidation', ability: 'Cha' },
-  { key: 'investigation', label: 'Investigation', ability: 'Int' },
-  { key: 'medicine', label: 'Medicine', ability: 'Wis' },
-  { key: 'nature', label: 'Nature', ability: 'Int' },
-  { key: 'perception', label: 'Perception', ability: 'Wis' },
-  { key: 'performance', label: 'Performance', ability: 'Cha' },
-  { key: 'persuasion', label: 'Persuasion', ability: 'Cha' },
-  { key: 'religion', label: 'Religion', ability: 'Int' },
-  { key: 'sleightOfHand', label: 'Sleight of Hand', ability: 'Dex' },
-  { key: 'stealth', label: 'Stealth', ability: 'Dex' },
-  { key: 'survival', label: 'Survival', ability: 'Wis' },
+const sort = computed(() => props.character.skillSort ?? 'alphabetical')
+const groups = computed(() => orderSkills(sort.value, props.character.skillProficiencies))
+
+const SORT_OPTIONS: { value: SkillSort; label: string }[] = [
+  { value: 'alphabetical', label: 'A–Z' },
+  { value: 'ability', label: 'By ability' },
 ]
+
+function setSort(value: SkillSort) {
+  if (value !== sort.value) emit('update', { skillSort: value })
+}
+
+function abilityShort(a: SkillAbility) { return a.charAt(0).toUpperCase() + a.slice(1) }
 
 /**
  * The dots only show proficiency; changing it takes a hold on the skill, which opens its
@@ -68,33 +62,55 @@ function dotTitle(key: SkillKey): string | undefined {
 
 <template>
   <div>
-    <p class="section-header flex items-baseline gap-2">
-      Skills
-      <span class="text-[10px] normal-case tracking-normal font-normal text-slate-600">hold to edit</span>
-    </p>
-    <div class="card divide-y divide-surface-700/50">
-      <div
-        v-for="skill in SKILLS"
-        :key="skill.key"
-        class="flex items-center gap-3 py-1.5 first:pt-0 last:pb-0 -mx-2 px-2 rounded select-none transition-colors"
-        :class="pressing === skill.key ? 'bg-surface-700' : ''"
-        :title="`Hold to edit ${skill.label}`"
-        v-bind="bindHold(skill.key)"
-      >
-        <span
-          class="proficiency-dot cursor-default"
-          :class="{
-            'half': halfSource(skill.key) !== null,
-            'active': profLevel(skill.key) === 1,
-            'expertise': profLevel(skill.key) === 2,
-          }"
-          :title="dotTitle(skill.key)"
-        />
-        <span class="flex-1 text-sm text-slate-300">{{ skill.label }}</span>
-        <span class="text-[10px] text-slate-500 w-6 text-right">{{ skill.ability }}</span>
-        <span class="font-mono text-sm font-semibold w-8 text-right" :class="stats.skills.value[skill.key] >= 0 ? 'text-white' : 'text-slate-400'">
-          {{ fmt(stats.skills.value[skill.key]) }}
-        </span>
+    <div class="flex items-center justify-between gap-2">
+      <p class="section-header flex items-baseline gap-2">
+        Skills
+        <span class="text-[10px] normal-case tracking-normal font-normal text-slate-600">hold to edit</span>
+      </p>
+      <div class="flex rounded-md bg-surface-800 p-0.5 text-[11px]" role="group" aria-label="Sort skills">
+        <button
+          v-for="opt in SORT_OPTIONS"
+          :key="opt.value"
+          type="button"
+          class="px-2 py-0.5 rounded transition-colors"
+          :class="sort === opt.value ? 'bg-surface-600 text-white' : 'text-slate-500 hover:text-slate-300'"
+          :aria-pressed="sort === opt.value"
+          @click="setSort(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      </div>
+    </div>
+    <div class="card space-y-3">
+      <div v-for="group in groups" :key="group.ability ?? 'all'">
+        <p v-if="group.ability" class="text-[10px] uppercase tracking-wide text-slate-500 mb-1">
+          {{ SKILL_ABILITY_LABELS[group.ability] }}
+        </p>
+        <div class="divide-y divide-surface-700/50">
+          <div
+            v-for="skill in group.skills"
+            :key="skill.key"
+            class="flex items-center gap-3 py-1.5 first:pt-0 last:pb-0 -mx-2 px-2 rounded select-none transition-colors"
+            :class="pressing === skill.key ? 'bg-surface-700' : ''"
+            :title="`Hold to edit ${skill.label}`"
+            v-bind="bindHold(skill.key)"
+          >
+            <span
+              class="proficiency-dot cursor-default"
+              :class="{
+                'half': halfSource(skill.key) !== null,
+                'active': profLevel(skill.key) === 1,
+                'expertise': profLevel(skill.key) === 2,
+              }"
+              :title="dotTitle(skill.key)"
+            />
+            <span class="flex-1 text-sm text-slate-300">{{ skill.label }}</span>
+            <span v-if="!group.ability" class="text-[10px] text-slate-500 w-6 text-right">{{ abilityShort(skill.ability) }}</span>
+            <span class="font-mono text-sm font-semibold w-8 text-right" :class="stats.skills.value[skill.key] >= 0 ? 'text-white' : 'text-slate-400'">
+              {{ fmt(stats.skills.value[skill.key]) }}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
 
