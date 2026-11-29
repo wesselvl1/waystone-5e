@@ -80,12 +80,11 @@ const hpColor = computed(() => {
 
 const hitDice = computed(() => props.character.hitDice)
 
-/** Spend or restore one die in a specific class's pool. */
-function toggleHitDie(classId: string, index: number) {
+/** Spend (-1) or restore (+1) one die in a specific class's pool. */
+function adjustHitDice(classId: string, delta: -1 | 1) {
   const pools = props.character.hitDice.map((p) => {
     if (p.classId !== classId) return p
-    const remaining = index <= p.remaining ? p.remaining - 1 : p.remaining + 1
-    return { ...p, remaining: Math.max(0, Math.min(p.total, remaining)) }
+    return { ...p, remaining: Math.max(0, Math.min(p.total, p.remaining + delta)) }
   })
   emit('update', { hitDice: pools })
 }
@@ -274,26 +273,34 @@ function applyHpChange() {
       >{{ sense.label }} <span class="text-white">{{ sense.value }}</span> ft</span>
     </div>
 
-    <!-- Hit Dice: one pool per class, since a fighter/wizard spends d10s and d6s apart -->
-    <div v-if="hitDice.length > 0" class="card space-y-2">
-      <p class="section-header mb-0">Hit Dice</p>
-      <div v-for="pool in hitDice" :key="pool.classId">
-        <div class="flex items-center justify-between">
-          <p class="text-xs text-slate-400">
-            <span v-if="hitDice.length > 1" class="text-slate-300">{{ className(pool.classId) }}</span>
-            <span :class="hitDice.length > 1 ? 'ml-1.5' : ''">{{ pool.die }}</span>
-          </p>
-          <span class="text-xs text-slate-500">{{ pool.remaining }}/{{ pool.total }}</span>
-        </div>
-        <div class="flex gap-1.5 flex-wrap mt-1">
-          <div
-            v-for="i in pool.total"
-            :key="i"
-            class="w-7 h-7 rounded-md border text-xs font-bold flex items-center justify-center cursor-pointer transition-colors"
-            :class="i <= pool.remaining ? 'bg-primary-600/30 border-primary-500/60 text-primary-300' : 'bg-surface-700 border-surface-600 text-slate-600'"
-            @click="toggleHitDie(pool.classId, i)"
-          >
-            {{ pool.die.replace('d', '') }}
+    <!-- Hit Dice: one pool per class, since a fighter/wizard spends d10s and d6s apart.
+         Laid out like the limited-use rows below: label left, − remaining/total + right. -->
+    <div v-if="hitDice.length > 0" class="card space-y-0 divide-y divide-surface-700/50">
+      <p class="section-header">Hit Dice</p>
+      <div
+        v-for="pool in hitDice"
+        :key="pool.classId"
+        class="py-2 first:pt-1 last:pb-0"
+      >
+        <div class="flex items-center gap-3">
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-white leading-tight">{{ pool.die }}</p>
+            <p class="text-[10px] uppercase tracking-wider mt-0.5 text-slate-500">{{ className(pool.classId) }}</p>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button
+              class="w-7 h-7 rounded-md border border-surface-600 bg-surface-700 text-slate-300 hover:bg-surface-600 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-base leading-none transition-colors"
+              :disabled="pool.remaining <= 0"
+              :aria-label="`Spend a ${pool.die}`"
+              @click="adjustHitDice(pool.classId, -1)"
+            >−</button>
+            <span class="text-sm font-mono text-white tabular-nums w-14 text-center">{{ pool.remaining }}/{{ pool.total }}</span>
+            <button
+              class="w-7 h-7 rounded-md border border-surface-600 bg-surface-700 text-slate-300 hover:bg-surface-600 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-base leading-none transition-colors"
+              :disabled="pool.remaining >= pool.total"
+              :aria-label="`Restore a ${pool.die}`"
+              @click="adjustHitDice(pool.classId, 1)"
+            >+</button>
           </div>
         </div>
       </div>
