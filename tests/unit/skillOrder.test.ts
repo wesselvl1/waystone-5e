@@ -27,4 +27,10 @@ describe('orderSkills', () => {
     expect(labels(groups[3]!)).toEqual(['Perception', 'Animal Handling', 'Insight', 'Medicine', 'Survival'])
     expect(groups.flatMap(g => g.skills)).toHaveLength(18)
   })
+  it('proficiency puts expertise, proficiency and half first in one list', () => {
+    const groups = orderSkills('proficiency', { stealth: 2, perception: 1, athletics: 1 }, { arcana: 'Jack of All Trades' })
+    expect(groups).toHaveLength(1)
+    expect(labels(groups[0]!).slice(0, 5)).toEqual(['Stealth', 'Athletics', 'Perception', 'Arcana', 'Acrobatics'])
+    expect(labels(groups[0]!)).toHaveLength(18)
+  })
 })
