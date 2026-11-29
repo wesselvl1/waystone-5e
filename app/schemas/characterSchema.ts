@@ -250,7 +250,7 @@ export const CharacterSchema = z.object({
   }).nullable().optional(),
   skillProficiencies: SkillProficienciesSchema,
   skillBonuses: z.record(z.string(), z.number()).optional(),
-  skillSort: z.enum(['alphabetical', 'ability']).optional(),
+  skillSort: z.enum(['alphabetical', 'proficiency', 'ability']).optional(),
   skillHalfProficiency: z.record(z.string(), z.boolean()).optional(),
   // Null and absent both mean "read it off the features"; false switches a misread off.
   halfProficiencyChecks: z.boolean().nullable().optional(),

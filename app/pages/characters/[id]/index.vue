@@ -372,15 +372,13 @@ function doLevelUp() {
         <Transition :name="`slide-${slideDirection}`">
           <div :key="activeTab" class="px-4 pt-4 pb-8 space-y-3 min-h-full">
             <template v-if="activeTab === 'combat'">
+              <SheetAbilityScores :character="character" @update="onUpdate" />
+              <SheetSavingThrows :character="character" @update="onUpdate" />
               <SheetCombatStats :character="character" @update="onUpdate" />
               <SheetAttacksList :character="character" @update="onUpdate" />
               <SheetItemTracker :character="character" @update="onUpdate" />
             </template>
-            <template v-else-if="activeTab === 'abilities'">
-              <SheetAbilityScores :character="character" @update="onUpdate" />
-              <SheetSavingThrows :character="character" @update="onUpdate" />
-              <SheetSkills :character="character" @update="onUpdate" />
-            </template>
+            <SheetSkills v-else-if="activeTab === 'abilities'" :character="character" @update="onUpdate" />
             <SheetSpellsPanel v-else-if="activeTab === 'spells'" :character="character" @update="onUpdate" />
             <template v-else-if="activeTab === 'features'">
               <SheetWildShapePanel :character="character" @update="onUpdate" />

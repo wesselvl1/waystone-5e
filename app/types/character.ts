@@ -449,11 +449,11 @@ export interface Character {
    */
   skillBonuses?: Partial<Record<SkillKey, number>>
   /**
-   * How the Abilities tab orders the skills: one alphabetical list (absent means this), or
-   * grouped by ability — expertise, then proficiency, then half proficiency, then the rest.
-   * Presentation only.
+   * How the Abilities tab orders the skills: one alphabetical list (absent means this),
+   * expertise / proficiency / half proficiency first, or grouped by ability with that same
+   * order inside each group. Presentation only.
    */
-  skillSort?: 'alphabetical' | 'ability'
+  skillSort?: 'alphabetical' | 'proficiency' | 'ability'
   /**
    * Half a proficiency bonus on one skill, where the player says otherwise than the
    * features — true turns it on, false switches a misread off, absent derives it. The

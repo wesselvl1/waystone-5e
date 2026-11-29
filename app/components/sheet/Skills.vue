@@ -15,6 +15,7 @@ const groups = computed(() => orderSkills(sort.value, props.character.skillProfi
 
 const SORT_OPTIONS: { value: SkillSort; label: string }[] = [
   { value: 'alphabetical', label: 'A–Z' },
+  { value: 'proficiency', label: 'Proficient' },
   { value: 'ability', label: 'By ability' },
 ]
 
